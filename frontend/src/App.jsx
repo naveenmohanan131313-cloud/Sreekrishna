@@ -2,10 +2,14 @@ import { useState } from "react";
 import Header from "./components/Layout/Header.jsx";
 import Today from "./pages/Today.jsx";
 import Journey from "./pages/Journey.jsx";
+import AuthModal from "./components/Auth/AuthModal.jsx";
+import WelcomeGate from "./components/Auth/WelcomeGate.jsx";
+import { useAuth } from "./context/AuthContext.jsx";
 import "./App.css";
 
 export default function App() {
   const [view, setView] = useState("today");
+  const { isAuthenticated, isLoading } = useAuth();
 
   return (
     <div className="app-shell">
@@ -24,12 +28,25 @@ export default function App() {
       <Header view={view} setView={setView} />
 
       <main className="app-main">
-        {view === "today" ? <Today /> : <Journey />}
+        {isLoading ? (
+          <div className="app-loading-state">
+            <span className="app-loading-lotus">🪷</span>
+            <p>Entering sacred sanctuary…</p>
+          </div>
+        ) : !isAuthenticated ? (
+          <WelcomeGate />
+        ) : view === "today" ? (
+          <Today />
+        ) : (
+          <Journey />
+        )}
       </main>
 
       <footer className="app-footer">
         <p>ॐ नमो नारायणाय — Om Namo Narayanaya</p>
       </footer>
+
+      <AuthModal />
     </div>
   );
 }

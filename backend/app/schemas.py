@@ -1,7 +1,36 @@
 """Pydantic schemas — the shapes of data moving between frontend and backend."""
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, EmailStr, Field
 from datetime import date as date_type, datetime
 from typing import Optional, List
+
+
+# ---------- User & Auth ----------
+class UserCreate(BaseModel):
+    email: str = Field(..., description="User email address")
+    username: str = Field(..., min_length=3, max_length=50, description="Unique username")
+    password: str = Field(..., min_length=6, description="Account password")
+    full_name: str = ""
+
+
+class UserLogin(BaseModel):
+    username_or_email: str
+    password: str
+
+
+class UserOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: int
+    email: str
+    username: str
+    full_name: str = ""
+    is_active: bool
+    created_at: datetime
+
+
+class TokenResponse(BaseModel):
+    access_token: str
+    token_type: str = "bearer"
+    user: UserOut
 
 
 # ---------- Activity ----------
@@ -55,6 +84,7 @@ class OfferingOut(OfferingBase):
 class DayOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
     id: int
+    user_id: int
     date: date_type
     notes: str
     activities: List[ActivityOut] = []

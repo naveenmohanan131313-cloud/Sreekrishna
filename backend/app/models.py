@@ -5,22 +5,43 @@ A Day is the central unit of the Sadhana (one offering, made of many acts).
 Each Day holds many Activities, plus a single end-of-day Offering (the
 reflection where the whole day is surrendered to Krishna).
 """
-from sqlalchemy import Column, Integer, String, Boolean, Date, DateTime, ForeignKey, Text
+from sqlalchemy import Column, Integer, String, Boolean, Date, DateTime, ForeignKey, Text, UniqueConstraint
 from sqlalchemy.orm import relationship
 from datetime import datetime
 
 from .database import Base
 
 
+class User(Base):
+    """A devotee who maintains their personal Sadhana diary and offerings."""
+    __tablename__ = "users"
+
+    id = Column(Integer, primary_key=True, index=True)
+    email = Column(String, unique=True, index=True, nullable=False)
+    username = Column(String, unique=True, index=True, nullable=False)
+    full_name = Column(String, default="")
+    hashed_password = Column(String, nullable=False)
+    is_active = Column(Boolean, default=True)
+    created_at = Column(DateTime, default=datetime.utcnow)
+
+    days = relationship("Day", back_populates="user", cascade="all, delete-orphan")
+
+
 class Day(Base):
     __tablename__ = "days"
 
     id = Column(Integer, primary_key=True, index=True)
-    date = Column(Date, unique=True, index=True, nullable=False)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
+    date = Column(Date, index=True, nullable=False)
 
     # Free-form personal diary notes for the day.
     notes = Column(Text, default="")
 
+    __table_args__ = (
+        UniqueConstraint("user_id", "date", name="uq_user_day"),
+    )
+
+    user = relationship("User", back_populates="days")
     activities = relationship(
         "Activity", back_populates="day", cascade="all, delete-orphan"
     )

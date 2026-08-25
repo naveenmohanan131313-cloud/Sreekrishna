@@ -1,0 +1,201 @@
+/* WelcomeGate.css — Sacred Welcome Page */
+
+.welcome-gate {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: var(--space-6) var(--space-4);
+  min-height: calc(100vh - 180px);
+}
+
+.welcome-card {
+  max-width: 680px;
+  width: 100%;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow), var(--offered-glow);
+  padding: var(--space-7) var(--space-6) var(--space-6);
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.welcome-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, transparent, var(--gold), var(--gold-soft), transparent);
+}
+
+.welcome-lotus-wrap {
+  display: flex;
+  justify-content: center;
+  margin-bottom: var(--space-3);
+}
+
+.welcome-lotus {
+  font-size: 3rem;
+  filter: drop-shadow(0 0 16px rgba(212, 175, 55, 0.45));
+  animation: gentlePulse 3.5s ease-in-out infinite alternate;
+}
+
+@keyframes gentlePulse {
+  from {
+    transform: scale(1);
+    filter: drop-shadow(0 0 14px rgba(212, 175, 55, 0.35));
+  }
+  to {
+    transform: scale(1.08);
+    filter: drop-shadow(0 0 24px rgba(212, 175, 55, 0.65));
+  }
+}
+
+.welcome-title {
+  font-size: 2.4rem;
+  color: var(--gold);
+  margin-bottom: var(--space-2);
+  letter-spacing: 0.02em;
+}
+
+.welcome-subtitle {
+  font-size: 1.1rem;
+  color: var(--text-muted);
+  line-height: 1.5;
+  margin-bottom: var(--space-5);
+  max-width: 520px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.welcome-quote {
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--gold);
+  border-radius: var(--radius-md);
+  padding: var(--space-4) var(--space-5);
+  margin: 0 0 var(--space-5);
+  text-align: center;
+}
+
+.quote-sanskrit {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  color: var(--gold-soft);
+  margin-bottom: var(--space-2);
+  line-height: 1.4;
+}
+
+.quote-translation {
+  font-style: italic;
+  font-size: 0.96rem;
+  color: var(--text);
+  line-height: 1.5;
+  margin-bottom: var(--space-2);
+}
+
+.quote-source {
+  display: block;
+  font-size: 0.85rem;
+  color: var(--text-faint);
+  font-weight: 600;
+  letter-spacing: 0.05em;
+}
+
+.welcome-features {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-3);
+  margin-bottom: var(--space-6);
+  text-align: left;
+}
+
+@media (min-width: 600px) {
+  .welcome-features {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.feature-item {
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: var(--space-3) var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.feature-item:hover {
+  transform: translateY(-2px);
+  border-color: var(--gold);
+}
+
+.feature-icon {
+  font-size: 1.4rem;
+}
+
+.feature-item strong {
+  font-size: 0.95rem;
+  color: var(--gold);
+}
+
+.feature-item p {
+  font-size: 0.84rem;
+  color: var(--text-muted);
+  line-height: 1.35;
+}
+
+.welcome-actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  justify-content: center;
+}
+
+@media (min-width: 480px) {
+  .welcome-actions {
+    flex-direction: row;
+    gap: var(--space-4);
+  }
+}
+
+.welcome-btn {
+  font-family: var(--font-body);
+  font-size: 1.05rem;
+  font-weight: 600;
+  padding: 12px 28px;
+  border-radius: var(--radius-md);
+  transition: all 0.2s ease;
+  cursor: pointer;
+}
+
+.welcome-btn.primary {
+  background: linear-gradient(135deg, var(--gold) 0%, var(--gold-soft) 100%);
+  color: #101a3d;
+  border: none;
+  box-shadow: 0 4px 16px rgba(212, 175, 55, 0.35);
+}
+
+.welcome-btn.primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 22px rgba(212, 175, 55, 0.5);
+  filter: brightness(1.05);
+}
+
+.welcome-btn.secondary {
+  background: transparent;
+  color: var(--text);
+  border: 1px solid var(--border-strong);
+}
+
+.welcome-btn.secondary:hover {
+  background: var(--surface-raised);
+  border-color: var(--peacock);
+  color: var(--peacock);
+  transform: translateY(-2px);
+}

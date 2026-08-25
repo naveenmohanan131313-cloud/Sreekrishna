@@ -10,7 +10,8 @@ from fastapi.middleware.cors import CORSMiddleware
 import os
 
 from .database import Base, engine
-from .routers import days, activities
+from . import models  # Ensures all models are registered with Base metadata
+from .routers import days, activities, auth
 
 Base.metadata.create_all(bind=engine)
 
@@ -18,12 +19,13 @@ app = FastAPI(title="SreeKrishna Sadhana API")
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173", "http://127.0.0.1:5173",os.getenv("FRONTEND_ORIGIN", "https://sreekrishna-bice.vercel.app")],
+    allow_origins=["http://localhost:5173", "http://127.0.0.1:5173", os.getenv("FRONTEND_ORIGIN", "https://sreekrishna-bice.vercel.app")],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
+app.include_router(auth.router)
 app.include_router(days.router)
 app.include_router(activities.router)
 
