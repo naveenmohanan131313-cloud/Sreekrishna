@@ -2,7 +2,7 @@
  * Thin fetch wrapper for the Sadhana API.
  * All dates are passed as "YYYY-MM-DD" strings.
  */
-const BASE = "/api";
+const BASE = `${import.meta.env.VITE_API_BASE_URL}/api`
 
 async function request(path, options = {}) {
   const res = await fetch(`${BASE}${path}`, {
