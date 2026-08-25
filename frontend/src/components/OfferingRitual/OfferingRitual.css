@@ -1,0 +1,120 @@
+.offering-ritual {
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  padding: var(--space-6);
+  position: relative;
+  overflow: hidden;
+}
+
+.offering-ritual::before {
+  content: "";
+  position: absolute;
+  top: -60px;
+  right: -60px;
+  width: 200px;
+  height: 200px;
+  background: radial-gradient(circle, color-mix(in srgb, var(--gold) 18%, transparent), transparent 70%);
+  pointer-events: none;
+}
+
+.ritual-header h2 {
+  color: var(--gold);
+  font-size: 24px;
+  margin-bottom: 6px;
+}
+
+.ritual-sub {
+  color: var(--text-muted);
+  font-size: 13.5px;
+  font-style: italic;
+  line-height: 1.5;
+  max-width: 46ch;
+}
+
+.day-tally {
+  display: flex;
+  gap: var(--space-6);
+  margin: var(--space-5) 0;
+}
+
+.tally-item {
+  display: flex;
+  flex-direction: column;
+}
+
+.tally-num {
+  font-family: var(--font-display);
+  font-size: 28px;
+  color: var(--peacock);
+}
+
+.tally-label {
+  font-size: 11px;
+  color: var(--text-faint);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.offer-all-btn {
+  width: 100%;
+  padding: var(--space-3);
+  margin-bottom: var(--space-5);
+  border: 1px dashed var(--gold);
+  background: color-mix(in srgb, var(--gold) 8%, transparent);
+  color: var(--gold);
+  border-radius: var(--radius-md);
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.ritual-field {
+  margin-bottom: var(--space-4);
+}
+
+.ritual-field label {
+  display: block;
+  font-size: 12.5px;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+}
+
+.ritual-field textarea {
+  width: 100%;
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  padding: 10px 12px;
+  font-family: var(--font-body);
+  font-size: 13.5px;
+  resize: vertical;
+}
+
+.submit-offering-btn {
+  width: 100%;
+  padding: 14px;
+  margin-top: var(--space-2);
+  background: linear-gradient(135deg, var(--gold), var(--gold-soft));
+  border: none;
+  color: #1b1206;
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  border-radius: 999px;
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--gold) 35%, transparent);
+  transition: transform 0.2s ease;
+}
+
+.submit-offering-btn:hover {
+  transform: translateY(-1px);
+}
+
+.offered-confirmation {
+  margin-top: var(--space-4);
+  text-align: center;
+  color: var(--peacock);
+  font-family: var(--font-display);
+  font-size: 15px;
+}

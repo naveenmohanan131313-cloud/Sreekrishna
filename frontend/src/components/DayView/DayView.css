@@ -1,0 +1,49 @@
+.day-view {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  max-width: 720px;
+}
+
+.day-view.loading {
+  color: var(--text-faint);
+  font-style: italic;
+  padding: var(--space-6);
+}
+
+.day-heading h2 {
+  font-size: 34px;
+  color: var(--text);
+}
+
+.day-subheading {
+  color: var(--text-muted);
+  font-size: 13px;
+  margin-top: 2px;
+}
+
+.day-section { display: flex; flex-direction: column; gap: var(--space-3); }
+
+.section-label {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--peacock);
+  font-family: var(--font-body);
+  font-weight: 700;
+}
+
+.add-activity-wrap { margin-top: var(--space-1); }
+
+.day-notes {
+  width: 100%;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  color: var(--text);
+  padding: var(--space-4);
+  font-family: var(--font-body);
+  font-size: 14px;
+  line-height: 1.6;
+  resize: vertical;
+}

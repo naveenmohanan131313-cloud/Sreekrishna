@@ -1,0 +1,127 @@
+.activity-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.activity-empty {
+  padding: var(--space-6) var(--space-4);
+  text-align: center;
+  color: var(--text-faint);
+  font-style: italic;
+  font-size: 14px;
+}
+
+.activity-item {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  transition: box-shadow 0.3s ease, border-color 0.3s ease;
+}
+
+.activity-item.offered {
+  box-shadow: var(--offered-glow);
+  border-color: transparent;
+}
+
+.check {
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  border: 1px solid var(--border-strong);
+  background: transparent;
+  color: var(--peacock);
+  font-size: 13px;
+  margin-top: 2px;
+  display: grid;
+  place-items: center;
+}
+
+.activity-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.activity-title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.activity-title {
+  font-size: 15px;
+  color: var(--text);
+}
+
+.activity-title.done {
+  color: var(--text-faint);
+  text-decoration: line-through;
+}
+
+.activity-notes {
+  margin-top: 4px;
+  font-size: 12.5px;
+  color: var(--text-muted);
+  cursor: text;
+  min-height: 16px;
+}
+
+.activity-notes .placeholder {
+  color: var(--text-faint);
+}
+
+.activity-notes-input {
+  margin-top: 4px;
+  width: 100%;
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text);
+  font-size: 12.5px;
+  padding: 6px 8px;
+  font-family: var(--font-body);
+}
+
+.activity-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.offer-btn {
+  border: 1px solid var(--border-strong);
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 11.5px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  white-space: nowrap;
+  transition: all 0.25s ease;
+}
+
+.offer-btn.offered {
+  border-color: var(--gold);
+  color: var(--gold);
+  background: color-mix(in srgb, var(--gold) 10%, transparent);
+}
+
+.offer-btn:not(.offered):hover {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
+.delete-btn {
+  background: transparent;
+  border: none;
+  color: var(--text-faint);
+  font-size: 11px;
+}
+
+.delete-btn:hover { color: var(--rose); }

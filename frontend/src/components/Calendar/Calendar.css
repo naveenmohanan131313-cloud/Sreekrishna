@@ -1,0 +1,116 @@
+.sadhana-calendar {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-5);
+  box-shadow: var(--shadow);
+}
+
+.calendar-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--space-4);
+}
+
+.calendar-nav h3 {
+  font-size: 18px;
+  color: var(--gold);
+}
+
+.calendar-nav button {
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  color: var(--text);
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+}
+
+.calendar-weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  margin-bottom: var(--space-2);
+}
+
+.calendar-weekdays span {
+  text-align: center;
+  font-size: 11px;
+  color: var(--text-faint);
+  letter-spacing: 0.05em;
+}
+
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+}
+
+.cell {
+  position: relative;
+  aspect-ratio: 1;
+  border: 1px solid transparent;
+  background: transparent;
+  border-radius: 10px;
+  color: var(--text-muted);
+  font-size: 13px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.cell.empty { visibility: hidden; }
+
+.cell:hover:not(.empty) {
+  background: var(--surface-hover);
+}
+
+.cell.today {
+  border-color: var(--border-strong);
+  color: var(--peacock);
+  font-weight: 700;
+}
+
+.cell.selected {
+  background: var(--surface-hover);
+  border-color: var(--peacock);
+}
+
+.cell.offered {
+  box-shadow: var(--offered-glow);
+}
+
+.cell.offered .cell-number {
+  color: var(--gold);
+}
+
+.cell-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--peacock);
+}
+
+.calendar-legend {
+  margin-top: var(--space-4);
+  font-size: 11px;
+  color: var(--text-faint);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.legend-dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--peacock); display: inline-block;
+}
+
+.legend-ring {
+  width: 8px; height: 8px; border-radius: 50%;
+  box-shadow: var(--offered-glow);
+  display: inline-block;
+  margin-left: 8px;
+}

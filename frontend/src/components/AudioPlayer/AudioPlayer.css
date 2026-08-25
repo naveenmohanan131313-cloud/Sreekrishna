@@ -1,0 +1,105 @@
+.audio-player {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 6px 14px;
+}
+
+.audio-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: none;
+  background: transparent;
+  color: var(--gold);
+  font-size: 12px;
+  display: grid;
+  place-items: center;
+  transition: background 0.2s ease;
+}
+
+.audio-btn:hover {
+  background: var(--surface-hover);
+}
+
+.audio-volume {
+  width: 70px;
+  accent-color: var(--gold);
+}
+
+.audio-label {
+  font-family: var(--font-display);
+  font-size: 13px;
+  color: var(--text-muted);
+  white-space: nowrap;
+  display: none;
+}
+
+@media (min-width: 720px) {
+  .audio-label { display: inline; }
+}
+
+.begin-chanting-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(6, 10, 26, 0.72);
+  backdrop-filter: blur(6px);
+  display: grid;
+  place-items: center;
+  z-index: 50;
+  animation: fade-in 0.5s ease;
+}
+
+.begin-chanting-card {
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  padding: var(--space-7) var(--space-6);
+  text-align: center;
+  max-width: 340px;
+  box-shadow: var(--shadow);
+}
+
+.om-symbol {
+  font-size: 48px;
+  color: var(--gold);
+  margin-bottom: var(--space-3);
+}
+
+.begin-chanting-card h2 {
+  font-size: 26px;
+  color: var(--text);
+  margin-bottom: var(--space-2);
+}
+
+.begin-chanting-card p {
+  color: var(--text-muted);
+  font-size: 14px;
+  line-height: 1.5;
+  margin-bottom: var(--space-5);
+}
+
+.begin-btn {
+  border: 1px solid var(--gold);
+  background: transparent;
+  color: var(--gold);
+  padding: 10px 28px;
+  border-radius: 999px;
+  font-family: var(--font-display);
+  font-size: 16px;
+  letter-spacing: 0.04em;
+  transition: background 0.25s ease, color 0.25s ease;
+}
+
+.begin-btn:hover {
+  background: var(--gold);
+  color: var(--bg);
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}

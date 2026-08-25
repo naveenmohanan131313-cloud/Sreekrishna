@@ -1,0 +1,69 @@
+/*
+  SreeKrishna Sadhana — design tokens
+  Palette: midnight indigo + temple gold + peacock teal + lotus rose.
+  Dark mode = a night puja lit by diyas. Light mode = temple courtyard at dawn.
+*/
+:root,
+[data-theme="dark"] {
+  --bg: #0a1128;
+  --bg-gradient: radial-gradient(ellipse at 50% -10%, #142255 0%, #0a1128 55%);
+  --surface: #101a3d;
+  --surface-raised: #16224a;
+  --surface-hover: #1c2b57;
+  --border: rgba(212, 175, 55, 0.16);
+  --border-strong: rgba(212, 175, 55, 0.32);
+
+  --text: #ede7d6;
+  --text-muted: #a9b1ce;
+  --text-faint: #6c7495;
+
+  --gold: #d4af37;
+  --gold-soft: #e8c766;
+  --peacock: #2fa6a6;
+  --peacock-deep: #1c6e6e;
+  --rose: #d98fa8;
+
+  --shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
+  --offered-glow: 0 0 0 1px rgba(212, 175, 55, 0.5), 0 0 24px rgba(212, 175, 55, 0.18);
+}
+
+[data-theme="light"] {
+  --bg: #f7f1e1;
+  --bg-gradient: radial-gradient(ellipse at 50% -10%, #fffaf0 0%, #f7f1e1 60%);
+  --surface: #ffffff;
+  --surface-raised: #fbf6e8;
+  --surface-hover: #f1e8d2;
+  --border: rgba(27, 37, 69, 0.1);
+  --border-strong: rgba(27, 37, 69, 0.2);
+
+  --text: #1b2545;
+  --text-muted: #5b6486;
+  --text-faint: #8790ac;
+
+  --gold: #a9790b;
+  --gold-soft: #c99a2e;
+  --peacock: #146565;
+  --peacock-deep: #0e4a4a;
+  --rose: #a85575;
+
+  --shadow: 0 12px 32px rgba(27, 37, 69, 0.1);
+  --offered-glow: 0 0 0 1px rgba(169, 121, 11, 0.45), 0 0 20px rgba(169, 121, 11, 0.15);
+}
+
+:root {
+  --font-display: "Cormorant Garamond", "Georgia", serif;
+  --font-body: "Karla", -apple-system, "Segoe UI", sans-serif;
+
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 22px;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+}

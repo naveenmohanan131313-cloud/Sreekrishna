@@ -1,0 +1,29 @@
+.journey-page {
+  display: grid;
+  grid-template-columns: 320px 1fr;
+  gap: var(--space-7);
+  align-items: start;
+}
+
+.journey-calendar-col {
+  position: sticky;
+  top: var(--space-6);
+}
+
+.journey-hint {
+  margin-top: var(--space-4);
+  font-size: 12.5px;
+  color: var(--text-faint);
+  font-style: italic;
+  line-height: 1.5;
+  padding: 0 var(--space-2);
+}
+
+@media (max-width: 860px) {
+  .journey-page {
+    grid-template-columns: 1fr;
+  }
+  .journey-calendar-col {
+    position: static;
+  }
+}
