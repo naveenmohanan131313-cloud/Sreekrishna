@@ -1,0 +1,59 @@
+rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model for SreeKrishna Sadhana
+// ===============================================================
+//
+// Collection: users/{userId}
+// Document ID: {userId} (Firebase Auth UID)
+// Fields:
+//   - email: string (optional/required)
+//   - full_name: string (optional)
+//   - username: string (optional)
+//
+// Subcollection: users/{userId}/days/{date}
+// Document ID: {date} (Formatted as YYYY-MM-DD, e.g. "2026-08-26")
+// Fields:
+//   - date: string (required, matching YYYY-MM-DD)
+//   - notes: string (optional, personal diary reflection)
+//   - activities: list of map items (title, category, notes, completed, offered, created_at)
+//   - offering: map (reflection, gratitude, shortcomings, is_offered, offered_at)
+//   - created_at: string (ISO timestamp)
+//   - updated_at: string (ISO timestamp)
+//
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Helper functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isValidDayId(dayId) {
+      return dayId.matches('^\\d{4}-\\d{2}-\\d{2}$');
+    }
+
+    // Devotee User Profile
+    match /users/{userId} {
+      allow read, write: if isOwner(userId);
+
+      // Devotee Daily Sadhana & Offerings Subcollection
+      match /days/{dayId} {
+        allow read: if isOwner(userId);
+        allow create, update: if isOwner(userId) && isValidDayId(dayId);
+        allow delete: if isOwner(userId);
+      }
+    }
+
+    // Default deny all other collections
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

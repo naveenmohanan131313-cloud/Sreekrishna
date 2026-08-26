@@ -1,4 +1,15 @@
 import { createContext, useContext, useState, useEffect, useCallback } from "react";
+import {
+  auth,
+  googleProvider,
+  signInWithEmailAndPassword,
+  createUserWithEmailAndPassword,
+  signInWithPopup,
+  signOut,
+  onAuthStateChanged,
+  updateProfile,
+  isFirebaseConfigured,
+} from "../firebase.js";
 import { api } from "../api/client.js";
 
 const AuthContext = createContext(null);
@@ -20,65 +31,114 @@ export function AuthProvider({ children }) {
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [authModalTab, setAuthModalTab] = useState("login"); // 'login' | 'register'
 
-  // Validate stored token on mount
+  // Listen to Firebase Auth state
   useEffect(() => {
-    async function verifyAuth() {
-      const storedToken = localStorage.getItem(TOKEN_KEY);
-      if (!storedToken) {
+    const unsubscribe = onAuthStateChanged(auth, async (fbUser) => {
+      if (fbUser) {
+        try {
+          const idToken = await fbUser.getIdToken();
+          localStorage.setItem(TOKEN_KEY, idToken);
+          setToken(idToken);
+
+          // Attempt to sync / fetch profile from backend
+          try {
+            const dbUser = await api.auth.getMe();
+            if (dbUser) {
+              setUser(dbUser);
+              localStorage.setItem(USER_KEY, JSON.stringify(dbUser));
+            }
+          } catch (apiErr) {
+            // Fallback to Firebase user profile if backend is starting up / unreachable
+            console.warn("Backend profile sync notice:", apiErr?.message);
+            const fallbackUser = {
+              id: fbUser.uid,
+              firebase_uid: fbUser.uid,
+              email: fbUser.email,
+              username: fbUser.displayName || fbUser.email?.split("@")[0] || "devotee",
+              full_name: fbUser.displayName || fbUser.email?.split("@")[0] || "Devotee",
+              is_active: true,
+            };
+            setUser(fallbackUser);
+            localStorage.setItem(USER_KEY, JSON.stringify(fallbackUser));
+          }
+        } catch (err) {
+          console.error("Error setting up Firebase user token:", err);
+          setUser(null);
+          setToken(null);
+        }
+      } else {
+        localStorage.removeItem(TOKEN_KEY);
+        localStorage.removeItem(USER_KEY);
         setToken(null);
         setUser(null);
-        setIsLoading(false);
-        return;
       }
+      setIsLoading(false);
+    });
 
+    return () => unsubscribe();
+  }, []);
+
+  const login = useCallback(async (email, password) => {
+    if (!isFirebaseConfigured) {
+      throw new Error(
+        "Firebase is not configured yet. Please provide your VITE_FIREBASE_* environment variables."
+      );
+    }
+    const cred = await signInWithEmailAndPassword(auth, email, password);
+    const idToken = await cred.user.getIdToken();
+    localStorage.setItem(TOKEN_KEY, idToken);
+    setToken(idToken);
+    setIsAuthModalOpen(false);
+    return cred.user;
+  }, []);
+
+  const register = useCallback(async ({ email, password, full_name, username }) => {
+    if (!isFirebaseConfigured) {
+      throw new Error(
+        "Firebase is not configured yet. Please provide your VITE_FIREBASE_* environment variables."
+      );
+    }
+    const cred = await createUserWithEmailAndPassword(auth, email, password);
+    const displayName = full_name?.trim() || username?.trim() || "";
+    if (displayName) {
       try {
-        const currentUser = await api.auth.getMe();
-        setUser(currentUser);
-        localStorage.setItem(USER_KEY, JSON.stringify(currentUser));
-      } catch (err) {
-        console.warn("Session expired or invalid token:", err);
-        logout();
-      } finally {
-        setIsLoading(false);
+        await updateProfile(cred.user, { displayName });
+      } catch (profileErr) {
+        console.warn("Could not set display name on Firebase user:", profileErr);
       }
     }
-
-    verifyAuth();
-  }, []);
-
-  const login = useCallback(async (usernameOrEmail, password) => {
-    const data = await api.auth.login({
-      username_or_email: usernameOrEmail,
-      password,
-    });
-    localStorage.setItem(TOKEN_KEY, data.access_token);
-    localStorage.setItem(USER_KEY, JSON.stringify(data.user));
-    setToken(data.access_token);
-    setUser(data.user);
+    const idToken = await cred.user.getIdToken();
+    localStorage.setItem(TOKEN_KEY, idToken);
+    setToken(idToken);
     setIsAuthModalOpen(false);
-    return data.user;
+    return cred.user;
   }, []);
 
-  const register = useCallback(async ({ email, username, password, full_name }) => {
-    const data = await api.auth.register({
-      email,
-      username,
-      password,
-      full_name: full_name || "",
-    });
-    localStorage.setItem(TOKEN_KEY, data.access_token);
-    localStorage.setItem(USER_KEY, JSON.stringify(data.user));
-    setToken(data.access_token);
-    setUser(data.user);
+  const loginWithGoogle = useCallback(async () => {
+    if (!isFirebaseConfigured) {
+      throw new Error(
+        "Firebase is not configured yet. Please provide your VITE_FIREBASE_* environment variables."
+      );
+    }
+    const cred = await signInWithPopup(auth, googleProvider);
+    const idToken = await cred.user.getIdToken();
+    localStorage.setItem(TOKEN_KEY, idToken);
+    setToken(idToken);
     setIsAuthModalOpen(false);
-    return data.user;
+    return cred.user;
   }, []);
 
-  const logout = useCallback(() => {
-    localStorage.removeItem(TOKEN_KEY);
-    localStorage.removeItem(USER_KEY);
-    setToken(null);
-    setUser(null);
+  const logout = useCallback(async () => {
+    try {
+      await signOut(auth);
+    } catch (err) {
+      console.warn("SignOut error:", err);
+    } finally {
+      localStorage.removeItem(TOKEN_KEY);
+      localStorage.removeItem(USER_KEY);
+      setToken(null);
+      setUser(null);
+    }
   }, []);
 
   const openAuthModal = useCallback((tab = "login") => {
@@ -97,12 +157,14 @@ export function AuthProvider({ children }) {
     isLoading,
     login,
     register,
+    loginWithGoogle,
     logout,
     isAuthModalOpen,
     authModalTab,
     setAuthModalTab,
     openAuthModal,
     closeAuthModal,
+    isFirebaseConfigured,
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

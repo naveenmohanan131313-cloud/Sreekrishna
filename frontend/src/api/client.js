@@ -1,5 +1,10 @@
+import { isFirebaseConfigured } from "../firebase.js";
+import { firestoreService } from "./firestoreService.js";
+
 /**
- * Thin fetch wrapper for the Sadhana API with JWT Authentication.
+ * Sadhana API Client.
+ * Direct Cloud Firestore integration when Firebase is configured,
+ * with fallback to REST API backend if running against custom server.
  * All dates are passed as "YYYY-MM-DD" strings.
  */
 const BASE = `${import.meta.env.VITE_API_BASE_URL || "http://localhost:8000"}/api`;
@@ -29,7 +34,6 @@ async function request(path, options = {}) {
         if (typeof data.detail === "string") {
           errorDetail = data.detail;
         } else if (Array.isArray(data.detail)) {
-          // Pydantic validation error array
           errorDetail = data.detail.map((err) => err.msg || JSON.stringify(err)).join(", ");
         } else {
           errorDetail = JSON.stringify(data.detail);
@@ -48,30 +52,47 @@ async function request(path, options = {}) {
 }
 
 export const api = {
-  // Auth
+  // Auth & Profile
   auth: {
-    register: (payload) =>
-      request("/auth/register", { method: "POST", body: JSON.stringify(payload) }),
-    login: (payload) =>
-      request("/auth/login", { method: "POST", body: JSON.stringify(payload) }),
-    getMe: () =>
-      request("/auth/me"),
+    getMe: () => (isFirebaseConfigured ? firestoreService.getMe() : request("/auth/me")),
+    sync: (payload) =>
+      isFirebaseConfigured
+        ? firestoreService.syncProfile(payload)
+        : request("/auth/sync", { method: "POST", body: JSON.stringify(payload) }),
   },
 
   // Days
-  getDay: (date) => request(`/days/${date}`),
+  getDay: (date) =>
+    isFirebaseConfigured ? firestoreService.getDay(date) : request(`/days/${date}`),
   updateDayNotes: (date, notes) =>
-    request(`/days/${date}/notes`, { method: "PUT", body: JSON.stringify({ notes }) }),
-  getMonthSummary: (year, month) => request(`/days/summary/${year}/${month}`),
+    isFirebaseConfigured
+      ? firestoreService.updateDayNotes(date, notes)
+      : request(`/days/${date}/notes`, { method: "PUT", body: JSON.stringify({ notes }) }),
+  getMonthSummary: (year, month) =>
+    isFirebaseConfigured
+      ? firestoreService.getMonthSummary(year, month)
+      : request(`/days/summary/${year}/${month}`),
   submitOffering: (date, payload) =>
-    request(`/days/${date}/offering`, { method: "POST", body: JSON.stringify(payload) }),
+    isFirebaseConfigured
+      ? firestoreService.submitOffering(date, payload)
+      : request(`/days/${date}/offering`, { method: "POST", body: JSON.stringify(payload) }),
   offerAll: (date, offered = true) =>
-    request(`/days/${date}/offer-all?offered=${offered}`, { method: "POST" }),
+    isFirebaseConfigured
+      ? firestoreService.offerAll(date, offered)
+      : request(`/days/${date}/offer-all?offered=${offered}`, { method: "POST" }),
 
   // Activities
   createActivity: (date, activity) =>
-    request(`/activities/${date}`, { method: "POST", body: JSON.stringify(activity) }),
-  updateActivity: (id, patch) =>
-    request(`/activities/${id}`, { method: "PATCH", body: JSON.stringify(patch) }),
-  deleteActivity: (id) => request(`/activities/${id}`, { method: "DELETE" }),
+    isFirebaseConfigured
+      ? firestoreService.createActivity(date, activity)
+      : request(`/activities/${date}`, { method: "POST", body: JSON.stringify(activity) }),
+  updateActivity: (id, patch, date) =>
+    isFirebaseConfigured
+      ? firestoreService.updateActivity(id, patch, date)
+      : request(`/activities/${id}`, { method: "PATCH", body: JSON.stringify(patch) }),
+  deleteActivity: (id, date) =>
+    isFirebaseConfigured
+      ? firestoreService.deleteActivity(id, date)
+      : request(`/activities/${id}`, { method: "DELETE" }),
 };
+

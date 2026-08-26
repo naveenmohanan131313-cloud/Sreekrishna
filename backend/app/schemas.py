@@ -1,5 +1,5 @@
 """Pydantic schemas — the shapes of data moving between frontend and backend."""
-from pydantic import BaseModel, ConfigDict, EmailStr, Field
+from pydantic import BaseModel, ConfigDict, Field
 from datetime import date as date_type, datetime
 from typing import Optional, List
 
@@ -7,9 +7,14 @@ from typing import Optional, List
 # ---------- User & Auth ----------
 class UserCreate(BaseModel):
     email: str = Field(..., description="User email address")
-    username: str = Field(..., min_length=3, max_length=50, description="Unique username")
-    password: str = Field(..., min_length=6, description="Account password")
+    username: Optional[str] = Field(None, description="Unique username")
+    password: Optional[str] = Field(None, description="Account password")
     full_name: str = ""
+
+
+class UserSync(BaseModel):
+    full_name: Optional[str] = None
+    username: Optional[str] = None
 
 
 class UserLogin(BaseModel):
@@ -20,6 +25,7 @@ class UserLogin(BaseModel):
 class UserOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
     id: int
+    firebase_uid: Optional[str] = None
     email: str
     username: str
     full_name: str = ""

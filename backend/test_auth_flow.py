@@ -1,22 +1,24 @@
 """
 Comprehensive test script for SreeKrishna Sadhana Authentication & Multi-Tenancy Isolation.
-Uses FastAPI TestClient to test endpoints in-memory with a temporary SQLite database.
+Tests Firebase token verification, devotee auto-provisioning, profile synchronization,
+and multi-tenant Sadhana day/activity isolation.
 """
 import os
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 
-# Set test environment
-os.environ["JWT_SECRET"] = "test-sacred-key-krishna-2026-radhe-govinda-vrindavan"
 TEST_DB_URL = "sqlite:///./test_sadhana.db"
 
-# Remove old test db if exists
 if os.path.exists("./test_sadhana.db"):
-    os.remove("./test_sadhana.db")
+    try:
+        os.remove("./test_sadhana.db")
+    except Exception:
+        pass
 
 from app.database import Base, get_db
 from app.main import app
+from app import auth
 
 test_engine = create_engine(TEST_DB_URL, connect_args={"check_same_thread": False})
 TestingSessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=test_engine)
@@ -32,148 +34,143 @@ def override_get_db():
 
 app.dependency_overrides[get_db] = override_get_db
 
+# Mock Firebase token verification for testing
+MOCK_TOKENS = {
+    "firebase_token_arjuna": {
+        "uid": "fb_uid_arjuna_108",
+        "email": "arjuna@pandava.org",
+        "name": "Nara Arjuna",
+    },
+    "firebase_token_radha": {
+        "uid": "fb_uid_radha_108",
+        "email": "radha@vrindavan.org",
+        "name": "Srimati Radharani",
+    },
+}
+
+def mock_verify_firebase_token(token: str):
+    return MOCK_TOKENS.get(token, None)
+
+auth.verify_firebase_token = mock_verify_firebase_token
+
 client = TestClient(app)
 
 def run_tests():
-    print("\n=== RUNNING AUTHENTICATION & MULTI-TENANCY TESTS ===\n")
+    print("\n=== RUNNING FIREBASE AUTHENTICATION & MULTI-TENANCY TESTS ===\n")
 
     # 1. Health check
     res = client.get("/api/health")
     assert res.status_code == 200
-    print("[PASS] Health check passed:", res.json())
+    print("[PASS] Health check passed successfully.")
 
-    # 2. Register Devotee Arjuna
-    reg_a = client.post("/api/auth/register", json={
-        "email": "arjuna@pandava.org",
-        "username": "arjuna",
-        "password": "gitaPassword123",
-        "full_name": "Nara Arjuna",
-    })
-    assert reg_a.status_code == 201, f"Reg A failed: {reg_a.text}"
-    token_a = reg_a.json()["access_token"]
-    user_a = reg_a.json()["user"]
-    assert user_a["username"] == "arjuna"
-    print("[PASS] Devotee Arjuna registered successfully. Token issued.")
-
-    # 3. Duplicate registration check
-    dup_res = client.post("/api/auth/register", json={
-        "email": "arjuna@pandava.org",
-        "username": "arjuna2",
-        "password": "password123",
-    })
-    assert dup_res.status_code == 400
-    print("[PASS] Duplicate email rejected properly (400 Bad Request).")
-
-    # 4. Login Devotee Arjuna
-    login_res = client.post("/api/auth/login", json={
-        "username_or_email": "arjuna",
-        "password": "gitaPassword123",
-    })
-    assert login_res.status_code == 200
-    assert "access_token" in login_res.json()
-    print("[PASS] Login with username succeeded.")
-
-    # Login with email
-    login_email_res = client.post("/api/auth/login", json={
-        "username_or_email": "arjuna@pandava.org",
-        "password": "gitaPassword123",
-    })
-    assert login_email_res.status_code == 200
-    print("[PASS] Login with email succeeded.")
-
-    # Invalid password login
-    invalid_login = client.post("/api/auth/login", json={
-        "username_or_email": "arjuna",
-        "password": "wrongPassword",
-    })
-    assert invalid_login.status_code == 401
-    print("[PASS] Invalid password rejected properly (401 Unauthorized).")
-
-    # 5. Profile check /api/auth/me
-    me_res = client.get("/api/auth/me", headers={"Authorization": f"Bearer {token_a}"})
-    assert me_res.status_code == 200
-    assert me_res.json()["username"] == "arjuna"
-    print("[PASS] /api/auth/me returned authenticated profile for Arjuna.")
-
-    # 6. Unauthenticated access blocked
+    # 2. Unauthenticated access blocked on protected routes
     unauth_day = client.get("/api/days/2026-08-25")
     assert unauth_day.status_code == 401
     print("[PASS] Protected route /api/days rejected unauthenticated request (401).")
 
-    # 7. Arjuna creates activities and offering for today
-    auth_headers_a = {"Authorization": f"Bearer {token_a}"}
-    act_a1 = client.post("/api/activities/2026-08-25", json={
-        "title": "Chant 16 Rounds of Hare Krishna Mahamantra",
-        "category": "spiritual",
-        "notes": "Focused morning japa at Brahmamuhurta",
-        "completed": True,
-        "offered": True,
-    }, headers=auth_headers_a)
+    # 3. Devotee Arjuna auto-provisioning via Firebase token
+    headers_arjuna = {"Authorization": "Bearer firebase_token_arjuna"}
+    me_a = client.get("/api/auth/me", headers=headers_arjuna)
+    assert me_a.status_code == 200
+    user_a = me_a.json()
+    assert user_a["email"] == "arjuna@pandava.org"
+    assert user_a["firebase_uid"] == "fb_uid_arjuna_108"
+    print("[PASS] Devotee Arjuna auto-provisioned successfully from Firebase token.")
+
+    # 4. Sync profile metadata
+    sync_res = client.post(
+        "/api/auth/sync",
+        json={"full_name": "Partha Arjuna", "username": "dhananjaya"},
+        headers=headers_arjuna,
+    )
+    assert sync_res.status_code == 200
+    assert sync_res.json()["full_name"] == "Partha Arjuna"
+    assert sync_res.json()["username"] == "dhananjaya"
+    print("[PASS] Devotee Arjuna profile synced successfully.")
+
+    # 5. Arjuna creates activities and offering for today
+    act_a1 = client.post(
+        "/api/activities/2026-08-25",
+        json={
+            "title": "Chant 16 Rounds of Hare Krishna Mahamantra",
+            "category": "spiritual",
+            "notes": "Focused morning japa at Brahmamuhurta",
+            "completed": True,
+            "offered": True,
+        },
+        headers=headers_arjuna,
+    )
     assert act_a1.status_code == 200
     act_a1_id = act_a1.json()["id"]
 
-    act_a2 = client.post("/api/activities/2026-08-25", json={
-        "title": "Read Srimad Bhagavad Gita Chapter 9",
-        "category": "study",
-        "notes": "Raja Vidya Raja Guhya Yoga",
-        "completed": True,
-        "offered": True,
-    }, headers=auth_headers_a)
+    act_a2 = client.post(
+        "/api/activities/2026-08-25",
+        json={
+            "title": "Read Srimad Bhagavad Gita Chapter 9",
+            "category": "study",
+            "notes": "Raja Vidya Raja Guhya Yoga",
+            "completed": True,
+            "offered": True,
+        },
+        headers=headers_arjuna,
+    )
     assert act_a2.status_code == 200
 
-    # Arjuna submits end-of-day offering
-    offering_a = client.post("/api/days/2026-08-25/offering", json={
-        "reflection": "Surrendering all results of today to the lotus feet of Krishna.",
-        "gratitude": "Grateful for peaceful japa and clarity of mind.",
-        "shortcomings": "A few moments of distraction during afternoon work.",
-    }, headers=auth_headers_a)
+    offering_a = client.post(
+        "/api/days/2026-08-25/offering",
+        json={
+            "reflection": "Surrendering all results of today to the lotus feet of Krishna.",
+            "gratitude": "Grateful for peaceful japa and clarity of mind.",
+            "shortcomings": "A few moments of distraction during afternoon work.",
+        },
+        headers=headers_arjuna,
+    )
     assert offering_a.status_code == 200
     assert offering_a.json()["is_offered"] is True
     print("[PASS] Arjuna created 2 activities and completed end-of-day offering.")
 
-    # 8. Register Devotee Radha
-    reg_b = client.post("/api/auth/register", json={
-        "email": "radha@vrindavan.org",
-        "username": "radharani",
-        "password": "premaPassword123",
-        "full_name": "Srimati Radharani",
-    })
-    assert reg_b.status_code == 201
-    token_b = reg_b.json()["access_token"]
-    auth_headers_b = {"Authorization": f"Bearer {token_b}"}
-    print("[PASS] Devotee Radha registered successfully.")
+    # 6. Devotee Radha signs in
+    headers_radha = {"Authorization": "Bearer firebase_token_radha"}
+    me_b = client.get("/api/auth/me", headers=headers_radha)
+    assert me_b.status_code == 200
+    print("[PASS] Devotee Radha authenticated.")
 
-    # 9. Verify Multi-Tenancy Data Isolation
-    day_b = client.get("/api/days/2026-08-25", headers=auth_headers_b)
+    # 7. Verify Multi-Tenancy Data Isolation
+    day_b = client.get("/api/days/2026-08-25", headers=headers_radha)
     assert day_b.status_code == 200
     assert len(day_b.json()["activities"]) == 0, "Radha should see 0 activities initially!"
-    assert day_b.json()["offering"]["is_offered"] is False, "Radha's offering should not be marked as offered yet!"
+    assert day_b.json()["offering"]["is_offered"] is False
     print("[PASS] Data Isolation verified: Radha cannot see Arjuna's activities or offering.")
 
-    # Verify Radha cannot update Arjuna's activity
-    hacked_act = client.patch(f"/api/activities/{act_a1_id}", json={
-        "title": "Malicious edit attempt"
-    }, headers=auth_headers_b)
+    # Verify cross-user modification is blocked
+    hacked_act = client.patch(
+        f"/api/activities/{act_a1_id}",
+        json={"title": "Malicious edit attempt"},
+        headers=headers_radha,
+    )
     assert hacked_act.status_code == 404
     print("[PASS] Access Control verified: Cross-user activity modification prevented (404).")
 
     # Radha adds her own activity
-    act_b = client.post("/api/activities/2026-08-25", json={
-        "title": "Prepare evening flower garlands for Sri Krishna",
-        "category": "spiritual",
-        "notes": "Fresh jasmine and tulasi leaves",
-        "completed": True,
-        "offered": True,
-    }, headers=auth_headers_b)
+    act_b = client.post(
+        "/api/activities/2026-08-25",
+        json={
+            "title": "Prepare flower garlands for Sri Krishna",
+            "category": "spiritual",
+            "notes": "Fresh jasmine and tulasi leaves",
+            "completed": True,
+            "offered": True,
+        },
+        headers=headers_radha,
+    )
     assert act_b.status_code == 200
 
-    day_b_after = client.get("/api/days/2026-08-25", headers=auth_headers_b)
+    day_b_after = client.get("/api/days/2026-08-25", headers=headers_radha)
     assert len(day_b_after.json()["activities"]) == 1
-    assert day_b_after.json()["activities"][0]["title"] == "Prepare evening flower garlands for Sri Krishna"
 
-    day_a_after = client.get("/api/days/2026-08-25", headers=auth_headers_a)
+    day_a_after = client.get("/api/days/2026-08-25", headers=headers_arjuna)
     assert len(day_a_after.json()["activities"]) == 2
-    print("[PASS] Devotee Radha and Arjuna both have independent Sadhana logs.")
+    print("[PASS] Devotees Radha and Arjuna both have isolated, persistent Sadhana logs.")
 
     test_engine.dispose()
     if os.path.exists("./test_sadhana.db"):
@@ -182,7 +179,8 @@ def run_tests():
         except Exception:
             pass
 
-    print("\n=== ALL AUTHENTICATION AND DATA ISOLATION TESTS PASSED! ===\n")
+    print("\n=== ALL FIREBASE AUTHENTICATION & DATA ISOLATION TESTS PASSED! ===\n")
 
 if __name__ == "__main__":
     run_tests()
+

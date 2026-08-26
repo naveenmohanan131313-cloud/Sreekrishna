@@ -39,12 +39,12 @@ export default function DayView({ date, isToday }) {
       ...d,
       activities: d.activities.map((a) => (a.id === id ? { ...a, ...patch } : a)),
     }));
-    await api.updateActivity(id, patch);
+    await api.updateActivity(id, patch, date);
   };
 
   const deleteActivity = async (id) => {
     setDay((d) => ({ ...d, activities: d.activities.filter((a) => a.id !== id) }));
-    await api.deleteActivity(id);
+    await api.deleteActivity(id, date);
   };
 
   const saveNotes = async () => {
